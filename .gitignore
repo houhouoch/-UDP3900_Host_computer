@@ -1,4 +1,5 @@
 /.dotnet/
+/.worktrees/
 /.vs/
 /.vscode/*.log
 **/bin/
