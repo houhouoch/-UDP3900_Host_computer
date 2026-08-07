@@ -3,6 +3,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
+using PVNext.App.Localization;
 using PVNext.Core.Instrumentation;
 using PVNext.Core.Reporting;
 using PVNext.Core.Security;
@@ -20,6 +21,13 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     private readonly IDeviceDriver _deviceDriver;
     private readonly RuntimePaths _paths;
     private readonly ILogger<MainViewModel> _logger;
+    private string _connectionStatusKey = "StatusOffline";
+    private string? _deviceIdentity;
+    private string? _currentStep;
+    private string _runResultKey = "ResultNotRun";
+    private string? _statusMessageKey = "WorkspaceReady";
+    private object?[] _statusMessageArguments = [];
+    private string? _rawStatusMessage;
     private IInstrumentSession? _session;
     private CancellationTokenSource? _runCancellation;
     private CancellationTokenSource? _monitorCancellation;
@@ -31,23 +39,29 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         IRunReportExporter reportExporter,
         IDeviceDriver deviceDriver,
         RuntimePaths paths,
+        LocalizationService localizer,
         ILogger<MainViewModel> logger)
     {
         _runRepository = runRepository;
         _reportExporter = reportExporter;
         _deviceDriver = deviceDriver;
         _paths = paths;
+        Localizer = localizer;
         _logger = logger;
+        Localizer.PropertyChanged += OnLanguageChanged;
+        RefreshLocalizedOptions();
         ReplaceSteps(_plan.Steps);
     }
 
     public event EventHandler<MeasurementRecord>? MeasurementReceived;
 
-    public IReadOnlyList<TransportKind> TransportKinds { get; } = Enum.GetValues<TransportKind>();
+    public LocalizationService Localizer { get; }
+
+    public IReadOnlyList<LocalizedOption<TransportKind>> TransportKinds { get; private set; } = [];
 
     public IReadOnlyList<TestStepKind> StepKinds { get; } = Enum.GetValues<TestStepKind>();
 
-    public IReadOnlyList<UserRole> Roles { get; } = Enum.GetValues<UserRole>();
+    public IReadOnlyList<LocalizedOption<UserRole>> Roles { get; private set; } = [];
 
     public ObservableCollection<TestStepDefinition> Steps { get; } = [];
 
@@ -56,13 +70,17 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     public ObservableCollection<string> ConsoleEntries { get; } = [];
 
     [ObservableProperty]
-    public partial TransportKind SelectedTransport { get; set; } = TransportKind.Simulator;
+    public partial LocalizedOption<TransportKind>? SelectedTransportOption { get; set; }
+
+    public TransportKind SelectedTransport => SelectedTransportOption?.Value ?? TransportKind.Simulator;
 
     [ObservableProperty]
     public partial string ResourceAddress { get; set; } = "SIM::PVNEXT";
 
     [ObservableProperty]
-    public partial UserRole SelectedRole { get; set; } = UserRole.Engineer;
+    public partial LocalizedOption<UserRole>? SelectedRoleOption { get; set; }
+
+    public UserRole SelectedRole => SelectedRoleOption?.Value ?? UserRole.Engineer;
 
     [ObservableProperty]
     public partial bool IsConnected { get; set; }
@@ -70,20 +88,16 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     [ObservableProperty]
     public partial bool IsRunning { get; set; }
 
-    [ObservableProperty]
-    public partial string ConnectionStatus { get; set; } = "OFFLINE";
+    public string ConnectionStatus => Localizer[_connectionStatusKey];
 
-    [ObservableProperty]
-    public partial string DeviceIdentity { get; set; } = "No instrument connected";
+    public string DeviceIdentity => _deviceIdentity ?? Localizer["NoInstrument"];
 
-    [ObservableProperty]
-    public partial string CurrentStep { get; set; } = "Ready";
+    public string CurrentStep => _currentStep ?? Localizer["Ready"];
 
     [ObservableProperty]
     public partial double RunProgress { get; set; }
 
-    [ObservableProperty]
-    public partial string RunResult { get; set; } = "NOT RUN";
+    public string RunResult => Localizer[_runResultKey];
 
     [ObservableProperty]
     public partial double LastVoltage { get; set; }
@@ -94,8 +108,9 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     [ObservableProperty]
     public partial string ManualCommand { get; set; } = "*IDN?";
 
-    [ObservableProperty]
-    public partial string StatusMessage { get; set; } = "Simulator-ready workspace";
+    public string StatusMessage => _statusMessageKey is null
+        ? _rawStatusMessage ?? string.Empty
+        : Localizer.Format(_statusMessageKey, _statusMessageArguments);
 
     [ObservableProperty]
     public partial TestStepDefinition? SelectedStep { get; set; }
@@ -115,7 +130,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
             {
                 _plan = await TestPlanSerializer.LoadAsync(_paths.DefaultPlanPath).ConfigureAwait(true);
                 ReplaceSteps(_plan.Steps);
-                StatusMessage = $"Loaded plan: {_plan.Name} Rev {_plan.Revision}";
+                SetStatusMessage("LoadedPlan", _plan.Name, _plan.Revision);
             }
             else
             {
@@ -125,7 +140,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         catch (Exception exception)
         {
             LogInitializationFailed(exception);
-            StatusMessage = $"Initialization warning: {exception.Message}";
+            SetStatusMessage("InitializationWarning", exception.Message);
         }
     }
 
@@ -139,10 +154,11 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
             var resource = CreateResource();
             await _session.OpenAsync(resource).ConfigureAwait(true);
             var identity = await _deviceDriver.IdentifyAsync(_session).ConfigureAwait(true);
-            DeviceIdentity = identity.ToString();
+            _deviceIdentity = identity.ToString();
+            OnPropertyChanged(nameof(DeviceIdentity));
             IsConnected = true;
-            ConnectionStatus = "CONNECTED";
-            StatusMessage = $"Connected to {_session.ResourceName}";
+            SetConnectionStatus("StatusConnected");
+            SetStatusMessage("ConnectedTo", _session.ResourceName);
             ConsoleEntries.Insert(0, $"{DateTime.Now:HH:mm:ss}  << {DeviceIdentity}");
             LogConnected(_session.ResourceName, DeviceIdentity);
             StartMonitor();
@@ -150,8 +166,8 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         catch (Exception exception)
         {
             await DisposeSessionAsync().ConfigureAwait(true);
-            ConnectionStatus = "FAULT";
-            StatusMessage = exception.Message;
+            SetConnectionStatus("StatusFault");
+            SetRawStatusMessage(exception.Message);
             ConsoleEntries.Insert(0, $"{DateTime.Now:HH:mm:ss}  ERROR {exception.Message}");
             LogConnectionFailed(exception);
         }
@@ -163,7 +179,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     private async Task DisconnectAsync()
     {
         await DisposeSessionAsync().ConfigureAwait(true);
-        StatusMessage = "Instrument disconnected";
+        SetStatusMessage("Disconnected");
     }
 
     private bool CanDisconnect() => IsConnected && !IsRunning;
@@ -194,7 +210,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         catch (Exception exception)
         {
             ConsoleEntries.Insert(0, $"{DateTime.Now:HH:mm:ss}  ERROR {exception.Message}");
-            StatusMessage = exception.Message;
+            SetRawStatusMessage(exception.Message);
         }
     }
 
@@ -216,7 +232,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         }
 
         IsRunning = true;
-        RunResult = "RUNNING";
+        SetRunResult("ResultRunning");
         RunProgress = 0;
         StepResults.Clear();
         _runCancellation = new CancellationTokenSource();
@@ -243,8 +259,15 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
             await _runRepository.SaveAsync(run).ConfigureAwait(true);
             var artifacts = await _reportExporter.ExportAsync(run, _paths.ReportDirectory).ConfigureAwait(true);
-            RunResult = run.Status.ToString().ToUpperInvariant();
-            StatusMessage = $"Reports saved: {Path.GetFileName(artifacts.PdfPath)}";
+            SetRunResult(run.Status switch
+            {
+                TestRunStatus.Passed => "ResultPassed",
+                TestRunStatus.Failed => "ResultFailed",
+                TestRunStatus.Cancelled => "ResultCancelled",
+                TestRunStatus.Faulted => "ResultFaulted",
+                _ => "ResultRunning"
+            });
+            SetStatusMessage("ReportsSaved", Path.GetFileName(artifacts.PdfPath));
             LogRunCompleted(
                 run.Id,
                 run.Status,
@@ -253,14 +276,15 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         }
         catch (Exception exception)
         {
-            RunResult = "FAULTED";
-            StatusMessage = exception.Message;
+            SetRunResult("ResultFaulted");
+            SetRawStatusMessage(exception.Message);
             LogRunFailed(exception);
         }
         finally
         {
             IsRunning = false;
-            CurrentStep = "Ready";
+            _currentStep = null;
+            OnPropertyChanged(nameof(CurrentStep));
             _runCancellation.Dispose();
             _runCancellation = null;
         }
@@ -273,7 +297,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     private void Stop()
     {
         _runCancellation?.Cancel();
-        StatusMessage = "Stop requested; waiting for the current operation to cancel safely";
+        SetStatusMessage("StopRequested");
     }
 
     private bool CanStop() => IsRunning;
@@ -281,7 +305,7 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     [RelayCommand(CanExecute = nameof(CanModifyPlan))]
     private void AddStep()
     {
-        var step = TestStepDefinition.Query("New measurement", "MEAS:VOLT?", "voltage");
+        var step = TestStepDefinition.Query(Localizer["NewMeasurement"], "MEAS:VOLT?", "voltage");
         Steps.Add(step);
         SelectedStep = step;
     }
@@ -341,14 +365,18 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
     {
         SyncPlanFromEditor();
         await TestPlanSerializer.SaveAsync(_paths.DefaultPlanPath, _plan).ConfigureAwait(true);
-        StatusMessage = $"Plan saved: {_paths.DefaultPlanPath}";
+        SetStatusMessage("PlanSaved", _paths.DefaultPlanPath);
     }
 
     private bool CanModifyPlan() => !IsRunning && CanEditPlan;
 
     private void HandleProgress(TestExecutionEvent update)
     {
-        CurrentStep = string.IsNullOrWhiteSpace(update.CurrentStep) ? CurrentStep : update.CurrentStep;
+        if (!string.IsNullOrWhiteSpace(update.CurrentStep))
+        {
+            _currentStep = update.CurrentStep;
+            OnPropertyChanged(nameof(CurrentStep));
+        }
         RunProgress = update.TotalSteps == 0 ? 0 : (update.CompletedSteps * 100.0 / update.TotalSteps);
         if (update.Measurement is not null)
         {
@@ -471,13 +499,15 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         }
 
         IsConnected = false;
-        ConnectionStatus = "OFFLINE";
-        DeviceIdentity = "No instrument connected";
+        SetConnectionStatus("StatusOffline");
+        _deviceIdentity = null;
+        OnPropertyChanged(nameof(DeviceIdentity));
     }
 
-    partial void OnSelectedTransportChanged(TransportKind value)
+    partial void OnSelectedTransportOptionChanged(LocalizedOption<TransportKind>? value)
     {
-        ResourceAddress = value switch
+        OnPropertyChanged(nameof(SelectedTransport));
+        ResourceAddress = value?.Value switch
         {
             TransportKind.Simulator => "SIM::PVNEXT",
             TransportKind.Tcp => "192.168.1.100:5025",
@@ -486,8 +516,9 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
         };
     }
 
-    partial void OnSelectedRoleChanged(UserRole value)
+    partial void OnSelectedRoleOptionChanged(LocalizedOption<UserRole>? value)
     {
+        OnPropertyChanged(nameof(SelectedRole));
         OnPropertyChanged(nameof(IsEngineerMode));
         OnPropertyChanged(nameof(IsOperatorMode));
         OnPropertyChanged(nameof(CanEditPlan));
@@ -528,10 +559,78 @@ public partial class MainViewModel : ViewModelBase, IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        Localizer.PropertyChanged -= OnLanguageChanged;
         _runCancellation?.Cancel();
         _runCancellation?.Dispose();
         await DisposeSessionAsync().ConfigureAwait(false);
         GC.SuppressFinalize(this);
+    }
+
+    private void RefreshLocalizedOptions()
+    {
+        var selectedTransport = SelectedTransport;
+        var selectedRole = SelectedRole;
+
+        TransportKinds =
+        [
+            new(TransportKind.Simulator, Localizer["TransportSimulator"]),
+            new(TransportKind.Tcp, Localizer["TransportTcp"]),
+            new(TransportKind.Visa, Localizer["TransportVisa"])
+        ];
+        Roles =
+        [
+            new(UserRole.Administrator, Localizer["RoleAdministrator"]),
+            new(UserRole.Engineer, Localizer["RoleEngineer"]),
+            new(UserRole.Operator, Localizer["RoleOperator"])
+        ];
+
+        OnPropertyChanged(nameof(TransportKinds));
+        OnPropertyChanged(nameof(Roles));
+        SelectedTransportOption = TransportKinds.Single(option => option.Value == selectedTransport);
+        SelectedRoleOption = Roles.Single(option => option.Value == selectedRole);
+    }
+
+    private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs eventArgs)
+    {
+        if (!string.IsNullOrEmpty(eventArgs.PropertyName))
+        {
+            return;
+        }
+
+        RefreshLocalizedOptions();
+        OnPropertyChanged(nameof(ConnectionStatus));
+        OnPropertyChanged(nameof(DeviceIdentity));
+        OnPropertyChanged(nameof(CurrentStep));
+        OnPropertyChanged(nameof(RunResult));
+        OnPropertyChanged(nameof(StatusMessage));
+    }
+
+    private void SetConnectionStatus(string key)
+    {
+        _connectionStatusKey = key;
+        OnPropertyChanged(nameof(ConnectionStatus));
+    }
+
+    private void SetRunResult(string key)
+    {
+        _runResultKey = key;
+        OnPropertyChanged(nameof(RunResult));
+    }
+
+    private void SetStatusMessage(string key, params object?[] arguments)
+    {
+        _statusMessageKey = key;
+        _statusMessageArguments = arguments;
+        _rawStatusMessage = null;
+        OnPropertyChanged(nameof(StatusMessage));
+    }
+
+    private void SetRawStatusMessage(string message)
+    {
+        _statusMessageKey = null;
+        _statusMessageArguments = [];
+        _rawStatusMessage = message;
+        OnPropertyChanged(nameof(StatusMessage));
     }
 
     [LoggerMessage(EventId = 1001, Level = LogLevel.Error, Message = "Application initialization failed")]

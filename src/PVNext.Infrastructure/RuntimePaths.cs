@@ -30,4 +30,6 @@ public sealed class RuntimePaths
     public string DatabasePath => Path.Combine(DataDirectory, "pvnext.db");
 
     public string DefaultPlanPath => Path.Combine(PlanDirectory, "default-plan.json");
+
+    public string SettingsPath => Path.Combine(DataDirectory, "settings.json");
 }

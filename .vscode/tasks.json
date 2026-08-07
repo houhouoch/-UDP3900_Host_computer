@@ -39,6 +39,13 @@
       "command": "pwsh",
       "args": ["-NoProfile", "-File", "${workspaceFolder}\\scripts\\publish.ps1"],
       "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "PVNext: Open Design Studio",
+      "type": "process",
+      "command": "pwsh",
+      "args": ["-NoProfile", "-File", "${workspaceFolder}\\scripts\\open-design.ps1"],
+      "problemMatcher": []
     }
   ]
 }

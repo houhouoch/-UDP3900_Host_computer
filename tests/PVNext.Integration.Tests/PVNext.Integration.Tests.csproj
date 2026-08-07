@@ -10,6 +10,7 @@
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\src\PVNext.App\PVNext.App.csproj" />
     <ProjectReference Include="..\..\src\PVNext.Core\PVNext.Core.csproj" />
     <ProjectReference Include="..\..\src\PVNext.Infrastructure\PVNext.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\PVNext.Simulator\PVNext.Simulator.csproj" />

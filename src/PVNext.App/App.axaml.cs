@@ -5,6 +5,7 @@ using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using PVNext.App.Localization;
 using PVNext.App.ViewModels;
 using PVNext.App.Views;
 using PVNext.Core.Instrumentation;
@@ -44,6 +45,7 @@ public partial class App : Application
             builder.Logging.ClearProviders();
             builder.Logging.AddSerilog(logger, dispose: true);
             builder.Services.AddSingleton(paths);
+            builder.Services.AddSingleton<LocalizationService>();
             builder.Services.AddSingleton<IRunRepository>(
                 provider => new SqliteRunRepository(provider.GetRequiredService<RuntimePaths>().DatabasePath));
             builder.Services.AddSingleton<IRunReportExporter, RunReportExporter>();
