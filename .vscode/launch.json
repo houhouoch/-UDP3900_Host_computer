@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "PVNext: Debug Simulator UI",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "PVNext: Build",
+      "program": "${workspaceFolder}\\src\\PVNext.App\\bin\\Debug\\net10.0\\PVNext.App.dll",
+      "cwd": "${workspaceFolder}",
+      "stopAtEntry": false,
+      "console": "internalConsole"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "id": "8c763c8f-0a42-4b83-883d-03a73bbf0b01",
+  "name": "PVNext simulator acceptance",
+  "productFamily": "PVNext",
+  "revision": "1.0",
+  "resource": {
+    "kind": "Simulator",
+    "address": "SIM::PVNEXT",
+    "timeoutMilliseconds": 3000
+  },
+  "steps": [
+    { "id": "02dbac34-f1c0-4763-8922-f2e67dd90f01", "name": "Connect", "kind": "Connect" },
+    { "id": "02dbac34-f1c0-4763-8922-f2e67dd90f02", "name": "Set voltage", "kind": "Write", "command": "SOUR:VOLT 12.000" },
+    { "id": "02dbac34-f1c0-4763-8922-f2e67dd90f03", "name": "Enable output", "kind": "Write", "command": "OUTP ON" },
+    { "id": "02dbac34-f1c0-4763-8922-f2e67dd90f04", "name": "Measure voltage", "kind": "Query", "command": "MEAS:VOLT?", "variable": "voltage" },
+    { "id": "02dbac34-f1c0-4763-8922-f2e67dd90f05", "name": "Voltage tolerance", "kind": "RangeAssert", "variable": "voltage", "minimum": 11.8, "maximum": 12.2 },
+    { "id": "02dbac34-f1c0-4763-8922-f2e67dd90f06", "name": "Measure current", "kind": "Query", "command": "MEAS:CURR?", "variable": "current" },
+    { "id": "02dbac34-f1c0-4763-8922-f2e67dd90f07", "name": "Current tolerance", "kind": "RangeAssert", "variable": "current", "minimum": 0.0, "maximum": 2.0 },
+    { "id": "02dbac34-f1c0-4763-8922-f2e67dd90f08", "name": "Complete", "kind": "Marker", "command": "Acceptance sequence completed" }
+  ]
+}

@@ -1,0 +1,14 @@
+/.dotnet/
+/.vs/
+/.vscode/*.log
+**/bin/
+**/obj/
+/artifacts/
+/data/
+/logs/
+/reports/
+*.user
+*.suo
+*.db-shm
+*.db-wal
+TestResults/

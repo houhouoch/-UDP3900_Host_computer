@@ -1,0 +1,44 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "PVNext: Restore",
+      "type": "process",
+      "command": "${workspaceFolder}\\.dotnet\\dotnet.exe",
+      "args": ["restore", "${workspaceFolder}\\PVNext.sln"],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "PVNext: Build",
+      "type": "process",
+      "command": "${workspaceFolder}\\.dotnet\\dotnet.exe",
+      "args": ["build", "${workspaceFolder}\\PVNext.sln", "--no-restore"],
+      "dependsOn": "PVNext: Restore",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "PVNext: Test",
+      "type": "process",
+      "command": "${workspaceFolder}\\.dotnet\\dotnet.exe",
+      "args": ["test", "${workspaceFolder}\\PVNext.sln"],
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "PVNext: Run Simulator UI",
+      "type": "process",
+      "command": "${workspaceFolder}\\.dotnet\\dotnet.exe",
+      "args": ["run", "--project", "${workspaceFolder}\\src\\PVNext.App\\PVNext.App.csproj"],
+      "dependsOn": "PVNext: Build",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "PVNext: Publish win-x64",
+      "type": "process",
+      "command": "pwsh",
+      "args": ["-NoProfile", "-File", "${workspaceFolder}\\scripts\\publish.ps1"],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

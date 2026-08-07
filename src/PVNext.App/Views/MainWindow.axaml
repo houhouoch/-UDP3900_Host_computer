@@ -1,0 +1,286 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PVNext.App.ViewModels"
+        xmlns:testing="using:PVNext.Core.Testing"
+        xmlns:scott="using:ScottPlot.Avalonia"
+        x:Class="PVNext.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Width="1440"
+        Height="900"
+        MinWidth="1180"
+        MinHeight="720"
+        Title="PVNext — Automated Test Workbench">
+  <Grid ColumnDefinitions="230,*" RowDefinitions="72,*,34">
+    <Border Grid.RowSpan="3"
+            Background="{StaticResource PanelBrush}"
+            BorderBrush="{StaticResource LineBrush}"
+            BorderThickness="0,0,1,0"
+            Padding="24">
+      <Grid RowDefinitions="Auto,28,Auto,*,Auto">
+        <StackPanel>
+          <TextBlock Text="ITECH" Classes="eyebrow" Foreground="{StaticResource AccentBrush}" />
+          <TextBlock Text="PVNEXT" FontSize="27" FontWeight="Bold" Margin="0,4,0,0" />
+          <TextBlock Text="AUTOMATED TEST WORKBENCH" Classes="eyebrow" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Spacing="8">
+          <TextBlock Text="ACTIVE ROLE" Classes="eyebrow" />
+          <ComboBox ItemsSource="{Binding Roles}"
+                    SelectedItem="{Binding SelectedRole}" />
+          <Border Classes="card" Padding="12" Margin="0,10,0,0">
+            <StackPanel Spacing="4">
+              <TextBlock Text="MODE POLICY" Classes="eyebrow" />
+              <TextBlock Text="Engineer: plan + SCPI" IsVisible="{Binding IsEngineerMode}" />
+              <TextBlock Text="Operator: run only" IsVisible="{Binding IsOperatorMode}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Row="4" Spacing="8">
+          <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,0,0,8" />
+          <TextBlock Text="BUILD TARGET" Classes="eyebrow" />
+          <TextBlock Text="Windows 10/11 · x64" FontSize="12" />
+          <TextBlock Text=".NET 10 · Avalonia 12" FontSize="12" Foreground="#8192A5" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border Grid.Column="1"
+            Background="#0E141B"
+            BorderBrush="{StaticResource LineBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="24,14">
+      <Grid ColumnDefinitions="Auto,130,*,145,110,110" ColumnSpacing="10">
+        <ComboBox Grid.Column="0"
+                  Width="130"
+                  ItemsSource="{Binding TransportKinds}"
+                  SelectedItem="{Binding SelectedTransport}" />
+        <TextBox Grid.Column="1"
+                 Grid.ColumnSpan="2"
+                 Text="{Binding ResourceAddress}"
+                 PlaceholderText="Resource address" />
+        <Border Grid.Column="3" Classes="card" Padding="10,7">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Ellipse Width="8" Height="8" Fill="{StaticResource AccentBrush}" />
+            <TextBlock Text="{Binding ConnectionStatus}" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+        <Button Grid.Column="4" Classes="secondary" Content="CONNECT" Command="{Binding ConnectCommand}" />
+        <Button Grid.Column="5" Content="DISCONNECT" Command="{Binding DisconnectCommand}" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Column="1" Grid.Row="1">
+      <TabControl Margin="22"
+                  IsVisible="{Binding IsEngineerMode}">
+        <TabItem Header="OVERVIEW">
+          <ScrollViewer>
+            <StackPanel Spacing="16" Margin="2,18,2,2">
+              <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
+                <Border Classes="card">
+                  <StackPanel>
+                    <TextBlock Text="VOLTAGE" Classes="eyebrow" />
+                    <TextBlock Classes="metric" Text="{Binding LastVoltage, StringFormat={}{0:F3} V}" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Classes="card">
+                  <StackPanel>
+                    <TextBlock Text="CURRENT" Classes="eyebrow" />
+                    <TextBlock Classes="metric" Text="{Binding LastCurrent, StringFormat={}{0:F3} A}" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="card">
+                  <StackPanel>
+                    <TextBlock Text="RUN RESULT" Classes="eyebrow" />
+                    <TextBlock Classes="metric" Text="{Binding RunResult}" Foreground="{StaticResource AccentBrush}" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Classes="card">
+                  <StackPanel>
+                    <TextBlock Text="PROGRESS" Classes="eyebrow" />
+                    <TextBlock Classes="metric" Text="{Binding RunProgress, StringFormat={}{0:F0}%}" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+
+              <Grid ColumnDefinitions="2*,*" ColumnSpacing="16" Height="390">
+                <Border Classes="card">
+                  <Grid RowDefinitions="Auto,*">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel>
+                        <TextBlock Text="LIVE MEASUREMENT" Classes="eyebrow" />
+                        <TextBlock Text="Voltage samples · bounded 10,000 point buffer" Foreground="#8192A5" FontSize="12" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="10 Hz VIEW" Classes="eyebrow" Foreground="{StaticResource AccentBrush}" />
+                    </Grid>
+                    <scott:AvaPlot Grid.Row="1" x:Name="LivePlot" Margin="0,12,0,0" />
+                  </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Classes="card">
+                  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="10">
+                    <TextBlock Text="TEST CONTROL" Classes="eyebrow" />
+                    <TextBlock Grid.Row="1" Text="{Binding CurrentStep}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <ProgressBar Grid.Row="2" Value="{Binding RunProgress}" Maximum="100" Height="8" />
+                    <TextBlock Grid.Row="3" Text="{Binding DeviceIdentity}" TextWrapping="Wrap" Foreground="#9DAEBD" />
+                    <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="10">
+                      <Button Classes="primary" Content="START PLAN" Command="{Binding RunCommand}" />
+                      <Button Classes="danger" Content="SAFE STOP" Command="{Binding StopCommand}" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </Grid>
+
+              <Border Classes="card">
+                <Grid RowDefinitions="Auto,*" Height="245">
+                  <TextBlock Text="STEP RESULTS" Classes="eyebrow" />
+                  <ScrollViewer Grid.Row="1" Margin="0,10,0,0">
+                    <ItemsControl ItemsSource="{Binding StepResults}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="testing:StepResult">
+                          <Grid ColumnDefinitions="32,220,90,*" Margin="0,0,0,8">
+                            <TextBlock Text="•" Foreground="{StaticResource AccentBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding StepName}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="2" Text="{Binding Passed}" />
+                            <TextBlock Grid.Column="3" Text="{Binding Message}" Foreground="#9DAEBD" TextTrimming="CharacterEllipsis" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="SCPI CONSOLE">
+          <Grid Margin="2,18,2,2" RowDefinitions="Auto,*" RowSpacing="14">
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,130" ColumnSpacing="10">
+                <TextBox Text="{Binding ManualCommand}" PlaceholderText="Enter SCPI command, for example MEAS:VOLT?" />
+                <Button Grid.Column="1" Classes="primary" Content="SEND" Command="{Binding SendManualCommandCommand}" />
+              </Grid>
+            </Border>
+            <Border Grid.Row="1" Classes="card">
+              <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding ConsoleEntries}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding}" FontFamily="Cascadia Mono,Consolas" Margin="0,0,0,7" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Border>
+          </Grid>
+        </TabItem>
+
+        <TabItem Header="SEQUENCE EDITOR">
+          <Grid Margin="2,18,2,2" ColumnDefinitions="1.2*,*" ColumnSpacing="16">
+            <Border Classes="card">
+              <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel>
+                    <TextBlock Text="VISUAL TEST PLAN" Classes="eyebrow" />
+                    <TextBlock Text="JSON-backed · format version 1" Foreground="#8192A5" FontSize="12" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="secondary" Content="SAVE JSON" Command="{Binding SavePlanCommand}" />
+                </Grid>
+                <ListBox Grid.Row="1"
+                         ItemsSource="{Binding Steps}"
+                         SelectedItem="{Binding SelectedStep}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="testing:TestStepDefinition">
+                      <Grid ColumnDefinitions="36,150,*" Margin="6,8">
+                        <TextBlock Text="◆" Foreground="{StaticResource AccentBrush}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Kind}" Classes="eyebrow" />
+                        <StackPanel Grid.Column="2">
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding Summary}" Foreground="#8192A5" FontSize="12" />
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+                  <Button Classes="secondary" Content="ADD" Command="{Binding AddStepCommand}" />
+                  <Button Content="REMOVE" Command="{Binding RemoveStepCommand}" />
+                  <Button Content="MOVE UP" Command="{Binding MoveStepUpCommand}" />
+                  <Button Content="MOVE DOWN" Command="{Binding MoveStepDownCommand}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Classes="card">
+              <ScrollViewer>
+                <StackPanel Spacing="10" DataContext="{Binding SelectedStep}">
+                  <TextBlock Text="STEP PROPERTIES" Classes="eyebrow" />
+                  <TextBlock Text="Name" Foreground="#8192A5" />
+                  <TextBox Text="{Binding Name}" />
+                  <TextBlock Text="Type" Foreground="#8192A5" />
+                  <ComboBox ItemsSource="{Binding $parent[Window].DataContext.StepKinds}"
+                            SelectedItem="{Binding Kind}" />
+                  <TextBlock Text="SCPI command / marker" Foreground="#8192A5" />
+                  <TextBox Text="{Binding Command}" />
+                  <TextBlock Text="Variable" Foreground="#8192A5" />
+                  <TextBox Text="{Binding Variable}" />
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <StackPanel>
+                      <TextBlock Text="Minimum" Foreground="#8192A5" />
+                      <TextBox Text="{Binding Minimum}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Text="Maximum" Foreground="#8192A5" />
+                      <TextBox Text="{Binding Maximum}" />
+                    </StackPanel>
+                  </Grid>
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <StackPanel>
+                      <TextBlock Text="Delay ms" Foreground="#8192A5" />
+                      <TextBox Text="{Binding DelayMilliseconds}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Text="Timeout ms" Foreground="#8192A5" />
+                      <TextBox Text="{Binding TimeoutMilliseconds}" />
+                    </StackPanel>
+                  </Grid>
+                  <CheckBox IsChecked="{Binding ContinueOnFailure}" Content="Continue after failure" />
+                </StackPanel>
+              </ScrollViewer>
+            </Border>
+          </Grid>
+        </TabItem>
+      </TabControl>
+
+      <Grid Margin="34"
+            IsVisible="{Binding IsOperatorMode}"
+            RowDefinitions="*,Auto,*">
+        <Border Grid.Row="1" Classes="card" Width="760" Padding="36">
+          <StackPanel Spacing="20">
+            <TextBlock Text="OPERATOR STATION" Classes="eyebrow" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding RunResult}"
+                       FontSize="68"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource AccentBrush}"
+                       HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding CurrentStep}" FontSize="24" HorizontalAlignment="Center" />
+            <ProgressBar Value="{Binding RunProgress}" Maximum="100" Height="14" />
+            <TextBlock Text="{Binding DeviceIdentity}" HorizontalAlignment="Center" Foreground="#9DAEBD" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+              <Button Classes="primary" Content="START TEST" FontSize="20" Command="{Binding RunCommand}" />
+              <Button Grid.Column="1" Classes="danger" Content="SAFE STOP" FontSize="20" Command="{Binding StopCommand}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <Border Grid.Column="1" Grid.Row="2" Background="#0E141B" Padding="22,7">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#9DAEBD" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="1" Text="LOCAL · OFFLINE-FIRST" Classes="eyebrow" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
