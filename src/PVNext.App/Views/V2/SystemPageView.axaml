@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PVNext.App.ViewModels.V2"
+             x:Class="PVNext.App.Views.V2.SystemPageView"
+             x:DataType="vm:SystemPageViewModel">
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
+    <StackPanel><TextBlock Text="系统" Classes="page-title"/><TextBlock Text="应用偏好、通道组织和维护信息" Classes="caption"/></StackPanel>
+    <ListBox Grid.Row="1" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}"><ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel></ListBox>
+    <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="10">
+      <Border Classes="card"><StackPanel Spacing="14"><TextBlock Text="常规设置" Classes="section-title"/><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="按键提示音" FontWeight="SemiBold"/><TextBlock Text="操作完成时播放轻提示音" Classes="caption"/></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding KeyClickEnabled}"/></Grid><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="恢复上次页面" FontWeight="SemiBold"/><TextBlock Text="启动后回到上次工作的一级页面" Classes="caption"/></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding RestoreLastPage}"/></Grid><TextBlock Text="数据目录" Classes="caption"/><TextBox Text="%LOCALAPPDATA%\PVNext" IsReadOnly="True"/><Button Content="打开数据目录" HorizontalAlignment="Left"/></StackPanel></Border>
+      <Border Grid.Column="1" Classes="card"><StackPanel Spacing="14"><TextBlock Text="软件与设备" Classes="section-title"/><Grid ColumnDefinitions="*,Auto"><TextBlock Text="PVNext 版本"/><TextBlock Grid.Column="1" Text="2.0.0-preview" FontFamily="{DynamicResource DataFont}"/></Grid><Grid ColumnDefinitions="*,Auto"><TextBlock Text="运行时"/><TextBlock Grid.Column="1" Text=".NET 10 · Avalonia 12"/></Grid><Grid ColumnDefinitions="*,Auto"><TextBlock Text="VISA 状态"/><TextBlock Grid.Column="1" Text="未检测 / Mock 可用" Foreground="{DynamicResource WarningBrush}"/></Grid><Border Background="{DynamicResource SurfaceBrush}" Padding="12" CornerRadius="6"><TextBlock Text="真实仪器功能通过统一服务接口接入；未安装 NI-VISA 时应用仍可离线启动。" TextWrapping="Wrap"/></Border><Button Content="检查更新" HorizontalAlignment="Left"/></StackPanel></Border>
+    </Grid>
+  </Grid>
+</UserControl>

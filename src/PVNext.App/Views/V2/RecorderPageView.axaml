@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PVNext.App.ViewModels.V2"
+             x:Class="PVNext.App.Views.V2.RecorderPageView"
+             x:DataType="vm:RecorderPageViewModel">
+  <Grid RowDefinitions="Auto,*" RowSpacing="10">
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+      <StackPanel><TextBlock Text="记录仪" Classes="page-title"/><TextBlock Text="运行日志、测量记录与导出任务" Classes="caption"/></StackPanel>
+      <Button Grid.Column="1" Content="暂停画面" Command="{Binding ToggleHoldCommand}" IsEnabled="{Binding IsRecording}"/>
+      <Button Grid.Column="2" Classes="primary" Content="开始 / 停止记录" Command="{Binding ToggleRecordingCommand}"/>
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="2*,1*" ColumnSpacing="10">
+      <Border Classes="card" Padding="0">
+        <Grid RowDefinitions="Auto,*">
+          <Grid Margin="16,12" ColumnDefinitions="*,Auto"><TextBlock Text="通道记录" Classes="section-title"/><TextBlock Grid.Column="1" Text="后台持续采集 · 切换通道保留历史" Classes="caption"/></Grid>
+          <DataGrid Grid.Row="1" ItemsSource="{Binding Entries}" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="时间" Binding="{Binding Timestamp, StringFormat={}{0:HH:mm:ss}}" Width="140"/>
+              <DataGridTextColumn Header="级别" Binding="{Binding Level}" Width="100"/>
+              <DataGridTextColumn Header="事件" Binding="{Binding Message}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </Grid>
+      </Border>
+      <StackPanel Grid.Column="1" Spacing="10">
+        <Border Classes="card"><StackPanel Spacing="10"><TextBlock Text="会话状态" Classes="section-title"/><TextBlock Text="记录状态由上方按钮控制；暂停仅冻结画面，后台数据继续采集。" TextWrapping="Wrap"/><ProgressBar Value="64" Maximum="100"/><TextBlock Text="本地缓存 64% · 自动滚动文件" Classes="caption"/></StackPanel></Border>
+        <Border Classes="card"><StackPanel Spacing="10"><TextBlock Text="导出" Classes="section-title"/><Button Content="导出 CSV"/><Button Content="生成 PDF 报告"/><Button Content="打开记录目录"/></StackPanel></Border>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>

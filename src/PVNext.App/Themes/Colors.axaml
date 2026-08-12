@@ -1,0 +1,45 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="ShellColor">#F5F7FA</Color>
+      <Color x:Key="PanelColor">#FFFFFF</Color>
+      <Color x:Key="SurfaceColor">#F0F3F6</Color>
+      <Color x:Key="SurfaceStrongColor">#E7EBF0</Color>
+      <Color x:Key="LineColor">#D8DEE6</Color>
+      <Color x:Key="TextColor">#111820</Color>
+      <Color x:Key="TextMutedColor">#607084</Color>
+      <Color x:Key="AccentColor">#008A63</Color>
+      <Color x:Key="AccentSoftColor">#DDF4EB</Color>
+      <Color x:Key="WarningColor">#C97900</Color>
+      <Color x:Key="DangerColor">#D9363E</Color>
+      <Color x:Key="ChartCurrentColor">#246FB3</Color>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="ShellColor">#0C1218</Color>
+      <Color x:Key="PanelColor">#111A22</Color>
+      <Color x:Key="SurfaceColor">#17232E</Color>
+      <Color x:Key="SurfaceStrongColor">#1E2C38</Color>
+      <Color x:Key="LineColor">#2B3B49</Color>
+      <Color x:Key="TextColor">#EDF3F7</Color>
+      <Color x:Key="TextMutedColor">#93A6B6</Color>
+      <Color x:Key="AccentColor">#20C997</Color>
+      <Color x:Key="AccentSoftColor">#143D32</Color>
+      <Color x:Key="WarningColor">#F0A51A</Color>
+      <Color x:Key="DangerColor">#F45B63</Color>
+      <Color x:Key="ChartCurrentColor">#58A6E7</Color>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+  <SolidColorBrush x:Key="ShellBrush" Color="{DynamicResource ShellColor}" />
+  <SolidColorBrush x:Key="PanelBrush" Color="{DynamicResource PanelColor}" />
+  <SolidColorBrush x:Key="SurfaceBrush" Color="{DynamicResource SurfaceColor}" />
+  <SolidColorBrush x:Key="SurfaceStrongBrush" Color="{DynamicResource SurfaceStrongColor}" />
+  <SolidColorBrush x:Key="LineBrush" Color="{DynamicResource LineColor}" />
+  <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource TextColor}" />
+  <SolidColorBrush x:Key="TextMutedBrush" Color="{DynamicResource TextMutedColor}" />
+  <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource AccentColor}" />
+  <SolidColorBrush x:Key="AccentSoftBrush" Color="{DynamicResource AccentSoftColor}" />
+  <SolidColorBrush x:Key="WarningBrush" Color="{DynamicResource WarningColor}" />
+  <SolidColorBrush x:Key="DangerBrush" Color="{DynamicResource DangerColor}" />
+  <SolidColorBrush x:Key="ChartCurrentBrush" Color="{DynamicResource ChartCurrentColor}" />
+</ResourceDictionary>

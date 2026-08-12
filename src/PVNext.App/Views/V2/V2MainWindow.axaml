@@ -1,0 +1,66 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PVNext.App.ViewModels.V2"
+        xmlns:model="using:PVNext.App.Models.V2"
+        x:Class="PVNext.App.Views.V2.V2MainWindow"
+        x:DataType="vm:ShellViewModel"
+        Title="UNI-T PVNext"
+        Width="1380" Height="840"
+        MinWidth="1180" MinHeight="720"
+        WindowStartupLocation="CenterScreen">
+  <Grid RowDefinitions="62,54,*,30">
+    <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1">
+      <Grid Margin="20,0" ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="14" VerticalAlignment="Center">
+        <Border Background="{DynamicResource AccentBrush}" Width="44" Height="44" CornerRadius="6"><TextBlock Text="PV" Foreground="White" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center"><TextBlock Text="UNI-T" FontSize="25" FontWeight="Bold"/><Border Width="1" Height="24" Background="{DynamicResource LineBrush}"/><TextBlock Text="PVNext Control" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/></StackPanel>
+        <Border Grid.Column="3" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="6" Padding="12,7"><StackPanel Orientation="Horizontal" Spacing="8"><Ellipse Width="8" Height="8" Fill="{DynamicResource AccentBrush}"/><TextBlock Text="{Binding Home.ConnectionStatus}" FontWeight="SemiBold"/></StackPanel></Border>
+        <Button Grid.Column="4" Content="中 / EN" Command="{Binding ToggleSettingsCommand}"/>
+        <Button Grid.Column="5" Content="设置" Command="{Binding ToggleSettingsCommand}"/>
+        <Button Grid.Column="6" Classes="danger" Content="紧急停止" Command="{Binding Home.EmergencyStopCommand}"/>
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1">
+      <ListBox Classes="top-nav" ItemsSource="{Binding NavigationItems}" SelectedItem="{Binding SelectedNavigation}" HorizontalAlignment="Center" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+        <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+        <ListBox.ItemTemplate><DataTemplate x:DataType="vm:NavigationItemViewModel"><TextBlock Text="{Binding Label}"/></DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+
+    <Grid Grid.Row="2" ColumnDefinitions="260,*">
+      <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="14" RowSpacing="12">
+          <StackPanel><TextBlock Text="设备" Classes="section-title"/><TextBlock Text="统一入口 · 8 通道" Classes="caption"/></StackPanel>
+          <StackPanel Grid.Row="1" Spacing="8"><ComboBox ItemsSource="{Binding Home.TransportKinds}" SelectedItem="{Binding Home.SelectedTransport}"/><TextBox Text="{Binding Home.ResourceAddress}" PlaceholderText="资源地址"/><Grid ColumnDefinitions="*,*" ColumnSpacing="8"><Button Classes="primary" Content="连接" Command="{Binding Home.ConnectCommand}"/><Button Grid.Column="1" Content="断开" Command="{Binding Home.DisconnectCommand}"/></Grid></StackPanel>
+          <ListBox Grid.Row="2" Classes="channel-list" ItemsSource="{Binding Home.Channels}" SelectedItem="{Binding Home.SelectedChannel}" Margin="0,8,0,0">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="model:ChannelDescriptor">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                  <Ellipse Width="8" Height="8" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                  <StackPanel Grid.Column="1"><TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/><TextBlock Text="{Binding DeviceType}" Classes="caption" TextTrimming="CharacterEllipsis"/></StackPanel>
+                  <TextBlock Grid.Column="2" Text="{Binding Model}" Classes="caption" VerticalAlignment="Center"/>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Border Grid.Row="3" Background="{DynamicResource SurfaceBrush}" CornerRadius="6" Padding="12"><StackPanel Spacing="6"><TextBlock Text="虚拟模式" FontWeight="SemiBold"/><TextBlock Text="Mock 数据服务默认可用；切换真实传输后复用旧通信层。" Classes="caption" TextWrapping="Wrap"/><TextBlock Text="{Binding Home.StatusMessage}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap"/></StackPanel></Border>
+        </Grid>
+      </Border>
+
+      <Grid Grid.Column="1" RowDefinitions="56,*">
+        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1">
+          <Grid Margin="18,0" ColumnDefinitions="*,Auto" VerticalAlignment="Center"><StackPanel><TextBlock Text="{Binding CurrentPage.Title}" Classes="page-title" FontSize="19"/><TextBlock Text="{Binding Home.SelectedChannel.DisplayName}" Classes="caption"/></StackPanel><StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"><Button Content="‹ 上一通道" Command="{Binding Home.PreviousChannelCommand}"/><Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="5" Padding="14,8"><TextBlock Text="{Binding Home.SelectedChannel.DisplayName}" FontFamily="{DynamicResource DataFont}" FontWeight="SemiBold"/></Border><Button Content="下一通道 ›" Command="{Binding Home.NextChannelCommand}"/></StackPanel></Grid>
+        </Border>
+        <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" Margin="18"/>
+      </Grid>
+    </Grid>
+
+    <Border Grid.Row="3" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0">
+      <Grid Margin="14,0" ColumnDefinitions="*,Auto" VerticalAlignment="Center"><TextBlock Text="{Binding Home.StatusMessage}" Classes="caption"/><TextBlock Grid.Column="1" Text="本地运行 · 离线优先" Classes="caption"/></Grid>
+    </Border>
+
+    <Border Grid.RowSpan="4" IsVisible="{Binding IsSettingsOpen}" Width="310" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,58,16,0" Classes="card" ZIndex="20">
+      <StackPanel Spacing="12"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="外观与语言" Classes="section-title"/><Button Grid.Column="1" Content="×" Command="{Binding ToggleSettingsCommand}"/></Grid><TextBlock Text="主题" Classes="caption"/><Grid ColumnDefinitions="*,*" ColumnSpacing="8"><Button Content="浅色" Command="{Binding SetThemeCommand}" CommandParameter="light"/><Button Grid.Column="1" Content="深色" Command="{Binding SetThemeCommand}" CommandParameter="dark"/></Grid><TextBlock Text="语言" Classes="caption"/><Grid ColumnDefinitions="*,*" ColumnSpacing="8"><Button Content="中文" Command="{Binding SelectLanguageCommand}" CommandParameter="zh-CN"/><Button Grid.Column="1" Content="English" Command="{Binding SelectLanguageCommand}" CommandParameter="en-US"/></Grid><TextBlock Text="语言切换会更新主导航；其余业务文案将在后续资源化中逐页覆盖。" Classes="caption" TextWrapping="Wrap"/></StackPanel>
+    </Border>
+  </Grid>
+</Window>

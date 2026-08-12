@@ -1,0 +1,168 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PVNext.App.ViewModels.V2"
+             xmlns:model="using:PVNext.App.Models.V2"
+             xmlns:scott="using:ScottPlot.Avalonia"
+             x:Class="PVNext.App.Views.V2.HomePageView"
+             x:DataType="vm:HomePageViewModel">
+  <Grid RowDefinitions="Auto,*" RowSpacing="10">
+    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+      <Border Classes="card">
+        <StackPanel Spacing="5">
+          <TextBlock Text="电压" Classes="caption" />
+          <TextBlock Text="{Binding Voltage, StringFormat={}{0:F3} V}" Classes="metric" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="1" Classes="card">
+        <StackPanel Spacing="5">
+          <TextBlock Text="电流" Classes="caption" />
+          <TextBlock Text="{Binding Current, StringFormat={}{0:F3} A}" Classes="metric" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="2" Classes="card">
+        <StackPanel Spacing="5">
+          <TextBlock Text="功率" Classes="caption" />
+          <TextBlock Text="{Binding Power, StringFormat={}{0:F2} W}" Classes="metric" Foreground="{DynamicResource AccentBrush}" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="3" Classes="card">
+        <StackPanel Spacing="5">
+          <TextBlock Text="能量" Classes="caption" />
+          <TextBlock Text="{Binding Energy, StringFormat={}{0:F3} Wh}" Classes="metric" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnDefinitions="2*,340" ColumnSpacing="10">
+      <Border Classes="card" Padding="0">
+        <Grid RowDefinitions="52,48,*,42">
+          <Grid Margin="16,0" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+            <StackPanel>
+              <TextBlock Text="实时趋势" Classes="section-title" />
+              <TextBlock Classes="caption">
+                <Run Text="CH" /><Run Text="{Binding SelectedChannel.Number, StringFormat={}{0:00}}" />
+                <Run Text=" · 独立缓存 · " /><Run Text="{Binding TrendPointCount}" /><Run Text=" 点" />
+              </TextBlock>
+            </StackPanel>
+            <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+              <TextBlock Text="持续记录中" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+              <TextBlock Text="{Binding RecordingElapsed}" Classes="caption" FontFamily="{DynamicResource DataFont}" HorizontalAlignment="Right" />
+            </StackPanel>
+          </Grid>
+          <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" Margin="12,6">
+            <ToggleSwitch IsChecked="{Binding ShowTrend}" Content="显示趋势图" />
+            <Button Grid.Column="2" Content="曲线设置" Command="{Binding OpenCurveSettingsCommand}" />
+            <Button Grid.Column="3" Content="复位视图" Command="{Binding ResetViewCommand}" />
+            <Button Grid.Column="4" Content="导出数据" Command="{Binding ExportTrendCommand}" />
+            <Button Grid.Column="5" Content="导出图片" Command="{Binding ExportImageCommand}" />
+            <Button Grid.Column="6" Content="清空" Classes="danger" Command="{Binding ClearTrendCommand}" />
+          </Grid>
+          <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1">
+            <scott:AvaPlot x:Name="TrendPlot" Margin="8" />
+          </Border>
+          <Grid Grid.Row="3" Margin="14,0" ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="14" VerticalAlignment="Center">
+            <CheckBox Content="电压 · Y1" IsChecked="{Binding ShowVoltage}" />
+            <CheckBox Grid.Column="1" Content="电流 · Y1" IsChecked="{Binding ShowCurrent}" />
+            <CheckBox Grid.Column="2" Content="功率 · Y2" IsChecked="{Binding ShowPower}" />
+            <TextBlock Grid.Column="3" Text="后台记录 · 200 ms" Classes="caption" HorizontalAlignment="Right" />
+          </Grid>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1" Classes="card" Padding="0">
+        <ScrollViewer>
+          <StackPanel>
+            <Grid Height="48" Margin="16,0" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+              <TextBlock Text="工作模式" Classes="section-title" />
+              <Button Grid.Column="1" Content="编辑" Command="{Binding OpenModeEditorCommand}" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding OperatingModes}" Margin="12,0,12,12">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="5" Rows="2" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="model:OperatingModeItem">
+                  <Button Margin="3" Padding="4" Height="64"
+                          Command="{Binding $parent[UserControl].DataContext.SelectModeCommand}"
+                          CommandParameter="{Binding}">
+                    <StackPanel HorizontalAlignment="Center" Spacing="3">
+                      <TextBlock Text="{Binding Glyph}" FontSize="20" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                      <TextBlock Text="{Binding ChineseName}" FontSize="10" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid Margin="14" RowDefinitions="Auto,Auto" ColumnDefinitions="*,*" RowSpacing="8" ColumnSpacing="8">
+              <Button Grid.ColumnSpan="2" Height="46" Classes="primary"
+                      Content="{Binding OutputButtonText}"
+                      Command="{Binding ToggleOutputCommand}" />
+              <Button Grid.Row="1" Content="触发" />
+              <Button Grid.Row="1" Grid.Column="1" Content="清除保护" />
+            </Grid>
+            <Border Height="1" Background="{DynamicResource LineBrush}" />
+            <StackPanel Margin="16" Spacing="10">
+              <Grid ColumnDefinitions="*,150" ColumnSpacing="12">
+                <TextBlock Text="优先级" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" SelectedIndex="0"><ComboBoxItem Content="电压" /><ComboBoxItem Content="电流" /></ComboBox>
+              </Grid>
+              <Grid ColumnDefinitions="*,150" ColumnSpacing="12"><TextBlock Text="电压设置" VerticalAlignment="Center" /><NumericUpDown Grid.Column="1" Value="{Binding VoltageSetpoint}" FormatString="0.000 V" /></Grid>
+              <Grid ColumnDefinitions="*,150" ColumnSpacing="12"><TextBlock Text="电流正限值" VerticalAlignment="Center" /><NumericUpDown Grid.Column="1" Value="{Binding CurrentPositiveLimit}" FormatString="0.000 A" /></Grid>
+              <Grid ColumnDefinitions="*,150" ColumnSpacing="12"><TextBlock Text="电流负限值" VerticalAlignment="Center" /><NumericUpDown Grid.Column="1" Value="{Binding CurrentNegativeLimit}" FormatString="0.000 A" /></Grid>
+              <Grid ColumnDefinitions="*,150" ColumnSpacing="12"><TextBlock Text="正向压摆率" VerticalAlignment="Center" /><NumericUpDown Grid.Column="1" Value="{Binding PositiveSlewRate}" FormatString="0.00 V/ms" /></Grid>
+              <Grid ColumnDefinitions="*,150" ColumnSpacing="12"><TextBlock Text="负向压摆率" VerticalAlignment="Center" /><NumericUpDown Grid.Column="1" Value="{Binding NegativeSlewRate}" FormatString="0.00 V/ms" /></Grid>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <Border Grid.RowSpan="2" Background="#99000000" IsVisible="{Binding IsCurveSettingsOpen}">
+      <Border Classes="card" Width="720" MaxHeight="620" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Text="曲线设置" Classes="page-title" /><Button Grid.Column="1" Content="×" Command="{Binding CloseCurveSettingsCommand}" /></Grid>
+          <StackPanel Grid.Row="1" Spacing="14">
+            <TextBlock Text="X 轴设置" Classes="section-title" />
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+              <ComboBox SelectedIndex="1"><ComboBoxItem Content="30 s" /><ComboBoxItem Content="2 min" /><ComboBoxItem Content="10 min" /></ComboBox>
+              <ComboBox Grid.Column="1" SelectedIndex="1"><ComboBoxItem Content="10 ms" /><ComboBoxItem Content="100 ms" /><ComboBoxItem Content="1 s" /></ComboBox>
+              <ToggleSwitch Grid.Column="2" Content="自动滚动" IsChecked="True" />
+            </Grid>
+            <TextBlock Text="曲线与纵轴" Classes="section-title" Margin="0,8,0,0" />
+            <DataGrid AutoGenerateColumns="False" HeadersVisibility="Column" CanUserResizeColumns="True">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="曲线名称" Binding="{Binding}" Width="*" />
+                <DataGridTextColumn Header="颜色" Binding="{Binding}" Width="120" />
+                <DataGridTextColumn Header="使用轴" Binding="{Binding}" Width="110" />
+                <DataGridCheckBoxColumn Header="显示" Binding="{Binding}" Width="80" />
+              </DataGrid.Columns>
+            </DataGrid>
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8"><TextBlock Text="Y1 左侧 · Y2 右侧" Classes="caption" /><CheckBox Grid.Column="1" Content="电压 Y2" IsChecked="{Binding VoltageUsesY2}" /><CheckBox Grid.Column="2" Content="功率 Y2" IsChecked="{Binding PowerUsesY2}" /></Grid>
+          </StackPanel>
+          <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8"><Button Content="取消" Command="{Binding CloseCurveSettingsCommand}" /><Button Classes="primary" Content="应用设置" Command="{Binding CloseCurveSettingsCommand}" /></StackPanel>
+        </Grid>
+      </Border>
+    </Border>
+
+    <Border Grid.RowSpan="2" Background="#99000000" IsVisible="{Binding IsModeEditorOpen}">
+      <Border Classes="card" Width="980" Height="650" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding EditorTitle}" Classes="page-title" /><Button Grid.Column="1" Content="×" Command="{Binding CloseModeEditorCommand}" /></Grid>
+          <Grid Grid.Row="1" ColumnDefinitions="*,180,*,180" ColumnSpacing="10"><TextBlock Text="优先级" VerticalAlignment="Center" /><ComboBox Grid.Column="1" SelectedIndex="0"><ComboBoxItem Content="电压" /><ComboBoxItem Content="电流" /></ComboBox><TextBlock Grid.Column="2" Text="重复次数（0 无限）" VerticalAlignment="Center" /><NumericUpDown Grid.Column="3" Value="1" /></Grid>
+          <Grid Grid.Row="2" RowDefinitions="2*,*" RowSpacing="10">
+            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="6" Padding="18">
+              <Grid ColumnDefinitions="260,*" ColumnSpacing="20">
+                <StackPanel Spacing="10"><TextBlock Text="属性" Classes="section-title" /><ComboBox SelectedIndex="0"><ComboBoxItem Content="正弦波" /><ComboBoxItem Content="阶跃波" /><ComboBoxItem Content="脉冲波" /><ComboBoxItem Content="斜波" /><ComboBoxItem Content="梯形波" /><ComboBoxItem Content="指数波" /><ComboBoxItem Content="自定义" /></ComboBox><NumericUpDown Value="1" FormatString="0.000 V" /><NumericUpDown Value="1" FormatString="0.000000 s" /><Button Content="批量插入" /></StackPanel>
+                <Border Grid.Column="1" Background="{DynamicResource PanelBrush}" CornerRadius="6"><Viewbox><Canvas Width="480" Height="220"><Path Stroke="{DynamicResource AccentBrush}" StrokeThickness="4" Data="M 20,150 C 80,20 160,20 220,150 C 280,280 360,280 440,150" /><TextBlock Canvas.Left="200" Canvas.Top="184" Text="T = 1 / f" FontWeight="Bold" /></Canvas></Viewbox></Border>
+              </Grid>
+            </Border>
+            <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="6"><TextBlock Text="实时预览 / 列表步骤区域" HorizontalAlignment="Center" VerticalAlignment="Center" Classes="caption" /></Border>
+          </Grid>
+          <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8"><Button Content="取消" Command="{Binding CloseModeEditorCommand}" /><Button Classes="primary" Content="确定" Command="{Binding CloseModeEditorCommand}" /></StackPanel>
+        </Grid>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

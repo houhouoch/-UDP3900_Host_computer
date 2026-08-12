@@ -1,66 +1,22 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:PVNext.App"
              x:Class="PVNext.App.App"
-             RequestedThemeVariant="Dark">
+             RequestedThemeVariant="Light">
+  <Application.DataTemplates>
+    <local:ViewLocator />
+  </Application.DataTemplates>
   <Application.Resources>
-    <Color x:Key="ShellColor">#0B0F14</Color>
-    <Color x:Key="PanelColor">#111820</Color>
-    <Color x:Key="CardColor">#17212B</Color>
-    <Color x:Key="LineColor">#293745</Color>
-    <Color x:Key="AccentColor">#25D98B</Color>
-    <Color x:Key="AccentDimColor">#123A2D</Color>
-    <Color x:Key="WarningColor">#FFB020</Color>
-    <Color x:Key="DangerColor">#FF5D67</Color>
-    <SolidColorBrush x:Key="ShellBrush" Color="{StaticResource ShellColor}" />
-    <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelColor}" />
-    <SolidColorBrush x:Key="CardBrush" Color="{StaticResource CardColor}" />
-    <SolidColorBrush x:Key="LineBrush" Color="{StaticResource LineColor}" />
-    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
-    <SolidColorBrush x:Key="AccentDimBrush" Color="{StaticResource AccentDimColor}" />
-    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
-    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://PVNext.App/Themes/Colors.axaml" />
+        <ResourceInclude Source="avares://PVNext.App/Themes/Typography.axaml" />
+        <ResourceInclude Source="avares://PVNext.App/Themes/Spacing.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>
     <FluentTheme />
-    <Style Selector="Window">
-      <Setter Property="Background" Value="{StaticResource ShellBrush}" />
-      <Setter Property="FontFamily" Value="Inter" />
-    </Style>
-    <Style Selector="Border.card">
-      <Setter Property="Background" Value="{StaticResource CardBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="18" />
-    </Style>
-    <Style Selector="Button.primary">
-      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-      <Setter Property="Foreground" Value="#06130D" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Padding" Value="18,10" />
-    </Style>
-    <Style Selector="Button.secondary">
-      <Setter Property="Background" Value="{StaticResource AccentDimBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
-      <Setter Property="Padding" Value="14,9" />
-    </Style>
-    <Style Selector="Button.danger">
-      <Setter Property="Background" Value="#3A1B21" />
-      <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
-      <Setter Property="Padding" Value="18,10" />
-    </Style>
-    <Style Selector="TextBlock.eyebrow">
-      <Setter Property="FontSize" Value="11" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#8192A5" />
-      <Setter Property="LetterSpacing" Value="1.5" />
-    </Style>
-    <Style Selector="TextBlock.metric">
-      <Setter Property="FontSize" Value="30" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-    <Style Selector="TextBox, ComboBox">
-      <Setter Property="MinHeight" Value="36" />
-    </Style>
+    <StyleInclude Source="avares://PVNext.App/Themes/AppTheme.axaml" />
   </Application.Styles>
 </Application>

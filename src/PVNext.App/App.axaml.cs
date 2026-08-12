@@ -8,6 +8,9 @@ using Microsoft.Extensions.Logging;
 using PVNext.App.Localization;
 using PVNext.App.ViewModels;
 using PVNext.App.Views;
+using PVNext.App.Services.V2;
+using PVNext.App.ViewModels.V2;
+using PVNext.App.Views.V2;
 using PVNext.Core.Instrumentation;
 using PVNext.Core.Reporting;
 using PVNext.Infrastructure;
@@ -50,11 +53,21 @@ public partial class App : Application
                 provider => new SqliteRunRepository(provider.GetRequiredService<RuntimePaths>().DatabasePath));
             builder.Services.AddSingleton<IRunReportExporter, RunReportExporter>();
             builder.Services.AddSingleton<IDeviceDriver, PVNextDeviceDriver>();
-            builder.Services.AddSingleton<MainViewModel>();
+            builder.Services.AddSingleton<IDeviceService, HybridDeviceService>();
+            builder.Services.AddSingleton<ITrendExportService, TrendExportService>();
+            builder.Services.AddSingleton<HomePageViewModel>();
+            builder.Services.AddSingleton<ConfigurationPageViewModel>();
+            builder.Services.AddSingleton<ProtectionPageViewModel>();
+            builder.Services.AddSingleton<ScopePageViewModel>();
+            builder.Services.AddSingleton<RecorderPageViewModel>();
+            builder.Services.AddSingleton<SystemPageViewModel>();
+            builder.Services.AddSingleton<EnergyPageViewModel>();
+            builder.Services.AddSingleton<AnalysisPageViewModel>();
+            builder.Services.AddSingleton<ShellViewModel>();
             _host = builder.Build();
 
-            var viewModel = _host.Services.GetRequiredService<MainViewModel>();
-            desktop.MainWindow = new MainWindow { DataContext = viewModel };
+            var viewModel = _host.Services.GetRequiredService<ShellViewModel>();
+            desktop.MainWindow = new V2MainWindow { DataContext = viewModel };
             desktop.Exit += (_, _) => _host?.Dispose();
             _ = viewModel.InitializeAsync();
         }
