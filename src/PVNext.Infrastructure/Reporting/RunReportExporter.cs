@@ -57,7 +57,14 @@ public sealed class RunReportExporter : IRunReportExporter
     {
         if (Interlocked.Exchange(ref _fontConfigurationApplied, 1) == 0)
         {
-            GlobalFontSettings.UseWindowsFontsUnderWindows = true;
+            if (OperatingSystem.IsWindows())
+            {
+                GlobalFontSettings.UseWindowsFontsUnderWindows = true;
+            }
+            else
+            {
+                GlobalFontSettings.FontResolver = PlatformFallbackFontResolver.Instance;
+            }
         }
 
         var document = new Document();
