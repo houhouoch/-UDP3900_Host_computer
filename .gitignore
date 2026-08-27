@@ -1,5 +1,6 @@
 /.dotnet/
 /.worktrees/
+/work/
 /.vs/
 /.vscode/*.log
 **/bin/
@@ -13,3 +14,11 @@
 *.db-shm
 *.db-wal
 TestResults/
+.DS_Store
+._*
+
+# Vendor/recovered binary artifacts must not enter the clean-room repository.
+*.dll
+*.exe
+*.pdb
+*.baml

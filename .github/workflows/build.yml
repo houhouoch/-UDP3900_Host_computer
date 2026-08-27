@@ -5,13 +5,17 @@ on:
   pull_request:
 
 jobs:
-  windows:
-    runs-on: windows-latest
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-14]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet restore PVNext.sln
+      - run: dotnet restore PVNext.sln --locked-mode
       - run: dotnet build PVNext.sln --no-restore --configuration Release
       - run: dotnet test PVNext.sln --no-build --configuration Release

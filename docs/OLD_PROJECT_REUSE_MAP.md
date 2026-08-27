@@ -1,5 +1,7 @@
 # 旧工程复用映射
 
+> 本文中的“旧工程”是指 PVNext 仓库早期的自动化测试工作台实现，不是恢复出的 ITECH PV2700 商业源码。PV2700 的可复现功能行为统一记录在 [PV2700_BEHAVIOR_BASELINE](PV2700_BEHAVIOR_BASELINE.md)，两者不要混淆。
+
 | 旧工程内容 | 分类 | 原因 | 新版使用/替代方式 |
 |---|---|---|---|
 | `IInstrumentSession` | 直接复用 | 与 UI 无关，统一连接、写入、查询和取消 | 由 `HybridDeviceService` 持有 |
