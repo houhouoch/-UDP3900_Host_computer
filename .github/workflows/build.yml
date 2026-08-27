@@ -12,10 +12,10 @@ jobs:
         os: [windows-latest, macos-14]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 10.0.302
       - run: dotnet restore PVNext.sln --locked-mode
       - run: dotnet build PVNext.sln --no-restore --configuration Release
       - run: dotnet test PVNext.sln --no-build --configuration Release
